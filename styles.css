@@ -1,0 +1,215 @@
+/* NightWatch Observatory — dark astronomy control panel.
+   Fixed right-side panel; collapses to a bottom sheet on mobile.
+   No build step required: link this file from index.html. */
+
+:root {
+  --nw-bg: #070b16;
+  --nw-panel: #0d1326;
+  --nw-panel-2: #111a33;
+  --nw-border: #24304f;
+  --nw-text: #dbe4ff;
+  --nw-muted: #8ea0c9;
+  --nw-accent: #6ea8ff;
+  --nw-accent-2: #ffd166;
+  --nw-ok: #3ddc97;
+  --nw-warn: #ffb454;
+  --nw-danger: #ff6b6b;
+  --nw-radius: 10px;
+  --nw-panel-width: 328px;
+}
+
+* { box-sizing: border-box; }
+
+#nightwatch-ui {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 1000;
+  width: var(--nw-panel-width);
+  max-width: 92vw;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 14px 24px;
+  color: var(--nw-text);
+  background: linear-gradient(180deg, var(--nw-panel) 0%, var(--nw-bg) 100%);
+  border-left: 1px solid var(--nw-border);
+  box-shadow: -12px 0 32px rgba(0, 0, 0, 0.55);
+  font-family: ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  scrollbar-width: thin;
+  scrollbar-color: var(--nw-border) transparent;
+}
+
+#nightwatch-ui h1 {
+  margin: 0 0 2px;
+  font-size: 19px;
+  letter-spacing: 0.04em;
+  color: #fff;
+}
+#nightwatch-ui h1 .star { color: var(--nw-accent-2); }
+#nightwatch-ui .subtitle { margin: 0 0 14px; color: var(--nw-muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.14em; }
+
+#nightwatch-ui h2 {
+  margin: 0 0 10px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--nw-accent);
+}
+
+.nw-section {
+  padding: 14px 12px;
+  margin-bottom: 12px;
+  background: var(--nw-panel-2);
+  border: 1px solid var(--nw-border);
+  border-radius: var(--nw-radius);
+}
+
+/* Collapse toggle: mobile only. */
+.nw-toggle {
+  display: none;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 10px;
+  color: var(--nw-text);
+  background: #1a2547;
+  border: 1px solid var(--nw-border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.nw-warning {
+  display: none;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  color: #fff;
+  background: rgba(255, 107, 107, 0.18);
+  border: 1px solid var(--nw-danger);
+  border-radius: var(--nw-radius);
+}
+.nw-warning.visible { display: block; }
+.nw-warning strong { color: var(--nw-danger); }
+
+.nw-safety { display: flex; align-items: center; gap: 10px; }
+.nw-safety .dot {
+  width: 12px; height: 12px; flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--nw-ok);
+  box-shadow: 0 0 10px var(--nw-ok);
+}
+.nw-safety .dot.warn { background: var(--nw-warn); box-shadow: 0 0 10px var(--nw-warn); }
+.nw-safety .dot.bad  { background: var(--nw-danger); box-shadow: 0 0 10px var(--nw-danger); }
+.nw-safety .label { font-weight: 600; }
+.nw-safety .detail { display: block; color: var(--nw-muted); font-size: 12px; }
+
+.nw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+.nw-grid dt { color: var(--nw-muted); font-size: 12px; }
+.nw-grid dd { margin: 0 0 4px; font-variant-numeric: tabular-nums; }
+.nw-grid dd .unit { color: var(--nw-muted); font-size: 12px; }
+
+.nw-btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+button.nw-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 9px 10px;
+  color: var(--nw-text);
+  background: #1a2547;
+  border: 1px solid var(--nw-border);
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+button.nw-btn:hover { border-color: var(--nw-accent); background: #223058; }
+button.nw-btn:active { transform: translateY(1px); }
+button.nw-btn.primary { background: #1d3a7a; border-color: var(--nw-accent); color: #fff; }
+button.nw-btn.danger { border-color: #7a2d35; }
+button.nw-btn.active { background: #1d3a7a; border-color: var(--nw-accent-2); color: #fff; box-shadow: inset 0 0 0 1px var(--nw-accent-2); }
+button.nw-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.nw-meter { height: 10px; overflow: hidden; background: #1a2547; border: 1px solid var(--nw-border); border-radius: 6px; }
+.nw-meter > span {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--nw-accent), var(--nw-accent-2));
+  transition: width 0.2s ease;
+}
+.nw-readout-line { display: flex; justify-content: space-between; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+
+.nw-field { margin-bottom: 12px; }
+.nw-field:last-child { margin-bottom: 0; }
+.nw-field label {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 6px; color: var(--nw-muted); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.nw-field label output { color: var(--nw-text); font-size: 13px; text-transform: none; font-variant-numeric: tabular-nums; }
+
+input[type="range"].nw-range { width: 100%; accent-color: var(--nw-accent); cursor: pointer; }
+
+.nw-number-row { display: flex; gap: 8px; margin-top: 6px; }
+.nw-number-row input[type="number"] {
+  width: 100%;
+  padding: 7px 9px;
+  color: var(--nw-text);
+  background: #0a1020;
+  border: 1px solid var(--nw-border);
+  border-radius: 7px;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.nw-number-row input[type="number"]:focus { outline: 1px solid var(--nw-accent); }
+
+.nw-switch-row { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; }
+.nw-switch-row input { position: absolute; opacity: 0; pointer-events: none; }
+.nw-switch { position: relative; flex: 0 0 auto; width: 48px; height: 26px; }
+.nw-switch::before {
+  content: "";
+  position: absolute; inset: 0;
+  background: #1a2547;
+  border: 1px solid var(--nw-border);
+  border-radius: 999px;
+  transition: background 0.15s ease;
+}
+.nw-switch::after {
+  content: "";
+  position: absolute; top: 3px; left: 3px;
+  width: 18px; height: 18px;
+  background: var(--nw-muted);
+  border-radius: 50%;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.nw-switch-row input:checked + .nw-switch::before { background: #1d3a7a; border-color: var(--nw-accent-2); }
+.nw-switch-row input:checked + .nw-switch::after { transform: translateX(22px); background: var(--nw-accent-2); }
+.nw-switch-row input:focus-visible + .nw-switch::before { outline: 2px solid var(--nw-accent); outline-offset: 2px; }
+
+.nw-readouts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.nw-readout { padding: 10px; background: #0a1020; border: 1px solid var(--nw-border); border-radius: 8px; }
+.nw-readout .name { color: var(--nw-muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+.nw-readout .value { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.nw-readout .formatted { color: var(--nw-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* Mobile: bottom sheet, collapsed to a header until the toggle is tapped. */
+@media (max-width: 768px) {
+  #nightwatch-ui {
+    top: auto;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 58dvh;
+    transform: translateY(calc(100% - 52px));
+    transition: transform 0.2s ease;
+    border-left: 0;
+    border-top: 1px solid var(--nw-border);
+    box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.55);
+  }
+  #nightwatch-ui.expanded { transform: translateY(0); }
+  .nw-toggle { display: block; }
+  #nightwatch-ui .nw-body { display: none; }
+  #nightwatch-ui.expanded .nw-body { display: block; }
+}
